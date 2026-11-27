@@ -1219,6 +1219,18 @@ const Reservations = {
       updatedBy: performedBy,
       outletId: OUTLET_ID
     });
+  },
+
+  async delete(reservationId) {
+    const store = ensureDb();
+    try {
+      await deleteDoc(doc(store, 'reservations', String(reservationId)));
+    } catch (err) {
+      if (err && (err.code === 'permission-denied' || /permission/i.test(err.message || ''))) {
+        throw new Error('Deleting reservations requires Firestore rules allowing delete on "reservations".');
+      }
+      throw err;
+    }
   }
 };
 
@@ -2895,6 +2907,14 @@ const StaffPortal = {
 
   async init() {
     if (!document.getElementById('staff-auth-gate')) return;
+    const unlockOnce = () => {
+      this.unlockAlertAudio();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { once: true });
+    window.addEventListener('keydown', unlockOnce, { once: true });
+
     this.staffSession = this.getSession();
 
     if (this.staffSession) {
@@ -2986,7 +3006,6 @@ const StaffPortal = {
     if (shell) shell.style.display = 'block';
 
     showConfigBanner('staff-portal-wrapper');
-    this.updateSoundToggleButton();
 
     const isOwner = this.staffSession && this.staffSession.role === 'OWNER';
     const roleBadge = document.getElementById('staff-role-badge');
@@ -3046,25 +3065,6 @@ const StaffPortal = {
         playPromise.catch(() => {});
       }
     } catch (_) {}
-  },
-
-  toggleSound() {
-    this.soundEnabled = !this.soundEnabled;
-    if (this.soundEnabled) {
-      this.unlockAlertAudio();
-    }
-    this.updateSoundToggleButton();
-    Toast.show(`Reservation sound alerts: ${this.soundEnabled ? 'ON' : 'OFF'}`);
-  },
-
-  updateSoundToggleButton() {
-    const btn = document.getElementById('btn-staff-sound');
-    if (!btn) return;
-    const label = btn.querySelector('span');
-    if (label) {
-      label.textContent = `Sound: ${this.soundEnabled ? 'ON' : 'OFF'}`;
-    }
-    btn.setAttribute('aria-pressed', this.soundEnabled ? 'true' : 'false');
   },
 
   updatePendingReservationsBadge() {
@@ -3939,6 +3939,7 @@ const StaffPortal = {
               <button type="button" class="quick-add-btn" ${disableSeated} onclick="BNB.StaffPortal.updateReservationStatus('${escapeHtml(r.id)}', 'SEATED', this)">Seated</button>
               <button type="button" class="quick-add-btn" ${disableCancel} onclick="BNB.StaffPortal.updateReservationStatus('${escapeHtml(r.id)}', 'CANCELLED', this)">Cancel</button>
               <a href="${waHref}" target="_blank" rel="noopener" class="quick-add-btn" style="padding: 6px 10px; min-height: 34px; font-size: 0.64rem; text-decoration: none; display: inline-flex; align-items: center;">WhatsApp</a>
+              <button type="button" class="quick-add-btn" style="margin-left: 6px; width: 34px; min-height: 34px; padding: 0; border: 1px solid #d4d4d4; color: #595959;" aria-label="Delete reservation" onclick="BNB.StaffPortal.deleteReservation('${escapeHtml(r.id)}', '${escapeHtml(status)}', this)">&times;</button>
             </div>
           </td>
         </tr>
@@ -3955,6 +3956,27 @@ const StaffPortal = {
         await this.refreshData();
       } catch (err) {
         alert(err.message || 'Unable to update reservation status.');
+      }
+    });
+  },
+
+  async deleteReservation(reservationId, status, btnEl = null) {
+    if (!this.staffSession) return;
+    const normStatus = String(status || '').toUpperCase();
+    if (normStatus !== 'SEATED' && normStatus !== 'CANCELLED') {
+      if (!confirm(`This reservation is still ${normStatus}. Permanently delete ${reservationId}?`)) {
+        return;
+      }
+    }
+    await withButtonLoading(btnEl, '…', async () => {
+      try {
+        await Reservations.delete(reservationId);
+        Toast.show(`✓ Deleted reservation ${reservationId}`);
+        if (!this.reservationUnsub) {
+          await this.refreshData();
+        }
+      } catch (err) {
+        alert(err.message || 'Unable to delete reservation.');
       }
     });
   }
