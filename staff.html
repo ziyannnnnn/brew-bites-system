@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brew &amp; Bites | Staff Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/member.css">
+</head>
+<body>
+
+  <!-- ========================================================
+       STAFF PIN GATE (Locks Bartender & Owner Portals)
+       ======================================================== -->
+  <div id="staff-auth-gate" class="staff-auth-gate">
+    <div class="staff-gate-card">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <a href="index.html" class="logo" style="font-size: 1.35rem;">BREW &amp; BITES</a>
+        <div style="font-size: 0.75rem; font-weight: 900; letter-spacing: 2.2px; color: #595959; margin-top: 8px; text-transform: uppercase;">
+          Staff Portal Access
+        </div>
+      </div>
+
+      <form id="staff-pin-form" onsubmit="BNB.StaffPortal.handleStaffLogin(event)">
+        <label for="staff-phone-input">STAFF PHONE NUMBER</label>
+        <input type="text" id="staff-phone-input" placeholder="012-345 6789" autocomplete="tel" required>
+
+        <label for="staff-pin-input">4-DIGIT STAFF PIN</label>
+        <input type="password" id="staff-pin-input" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" autocomplete="off" required>
+
+        <div id="staff-pin-error" style="display: none; color: #b91c1c; font-size: 0.85rem; font-weight: 700; margin-bottom: 14px;"></div>
+
+        <input type="submit" value="Unlock Staff Portal" style="width: 100%; margin-top: 4px;">
+      </form>
+
+      <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #e2e2e2; text-align: center;">
+        <a href="index.html" style="font-size: 0.75rem; font-weight: 700; color: #000; letter-spacing: 1px; text-transform: uppercase; text-decoration: none;">
+          &larr; Return to Home
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       UNLOCKED STAFF PORTAL SHELL (Protected by sessionStorage)
+       ======================================================== -->
+  <div id="staff-portal-shell" style="display: none;">
+    <div id="staff-top-bar">
+      <div class="demo-title-group">
+        <a href="index.html" class="demo-brand">BREW &amp; BITES</a>
+        <span id="staff-role-badge" class="demo-tag">BARTENDER ACCESS</span>
+      </div>
+      <div class="role-switcher-buttons">
+        <button type="button" class="role-btn active" id="btn-staff-bartender" onclick="BNB.StaffPortal.switchTab('bartender')">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="2" x2="6" y2="5"/><line x1="10" y1="2" x2="10" y2="5"/><line x1="14" y1="2" x2="14" y2="5"/></svg>
+          <span>Bartender Counter</span>
+        </button>
+        <button type="button" class="role-btn" id="btn-staff-reservations" onclick="BNB.StaffPortal.switchTab('reservations')">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Reservations</span>
+        </button>
+        <button type="button" class="role-btn" id="btn-staff-owner" style="display: none;" onclick="BNB.StaffPortal.switchTab('owner')">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3" height="8"/><rect x="11" y="7" width="3" height="13"/><rect x="16" y="4" width="3" height="16"/></svg>
+          <span>Owner Dashboard</span>
+        </button>
+        <button type="button" class="reset-db-btn" id="btn-staff-refresh" onclick="BNB.StaffPortal.refreshData()">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span>Sync Cloud</span>
+        </button>
+        <button type="button" class="reset-db-btn" id="btn-staff-logout" onclick="BNB.StaffPortal.logout()">
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="staff-portal-wrapper" class="staff-portal-wrapper">
+
+      <!-- VIEW 1: BARTENDER COUNTER PORTAL -->
+      <section id="bartender-view" class="view-section" style="margin-top: 28px;">
+        <div class="counter-portal-container">
+          <div class="portal-section-header">
+            <div>
+              <h2 class="portal-section-title">BARTENDER COUNTER PORTAL</h2>
+              <p class="portal-section-subtitle">Counter Station — Instant Lookup, Points &amp; Ticket Verification</p>
+            </div>
+            <button type="button" class="view-btn" style="margin: 0; padding: 10px 18px;" onclick="BNB.StaffPortal.openCounterRegisterModal()">+ Quick-Register Member</button>
+          </div>
+
+          <div class="counter-grid">
+            <!-- Left Column: Search & Directory -->
+            <div>
+              <div class="counter-search-box">
+                <span class="counter-search-icon" aria-hidden="true">
+                  <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="counter-search-input" class="counter-search-input" placeholder="Search Name, Phone, or DOB..." aria-label="Search members by name, phone, or date of birth" oninput="BNB.StaffPortal.renderCounterDirectory()">
+              </div>
+
+              <div style="font-size: 0.75rem; font-weight: 900; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase;">
+                Directory Members (<span id="counter-results-count">0</span>)
+              </div>
+
+              <div id="counter-search-results" class="search-results-list"></div>
+            </div>
+
+            <!-- Right Column: Selected Member Operations -->
+            <div>
+              <div id="counter-member-details-box" class="active-member-card"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TABLE RESERVATIONS (Bartender & Owner) -->
+      <section id="reservations-view" class="view-section" style="display: none; margin-top: 28px;">
+        <div class="owner-dashboard-container">
+          <div class="portal-section-header" style="margin-bottom: 22px;">
+            <div>
+              <h2 class="portal-section-title">TABLE RESERVATIONS</h2>
+              <p class="portal-section-subtitle">Manage incoming bookings, seating status, and WhatsApp confirmations.</p>
+            </div>
+            <div style="font-size: 0.85rem; font-weight: 700; color: #595959; letter-spacing: 0.4px;">
+              Showing <span id="reservations-count">0</span> reservation(s)
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+            <button type="button" id="btn-res-filter-today" class="quick-add-btn" style="padding: 8px 14px; min-height: 38px;" onclick="BNB.StaffPortal.setReservationFilter('today')">Today</button>
+            <button type="button" id="btn-res-filter-upcoming" class="quick-add-btn" style="padding: 8px 14px; min-height: 38px; background: #000; color: #fff;" onclick="BNB.StaffPortal.setReservationFilter('upcoming')">Upcoming</button>
+            <button type="button" id="btn-res-filter-all" class="quick-add-btn" style="padding: 8px 14px; min-height: 38px;" onclick="BNB.StaffPortal.setReservationFilter('all')">All</button>
+          </div>
+
+          <div id="reservations-error-banner" style="display: none; background: #fef2f2; border: 1px solid #b91c1c; color: #b91c1c; padding: 12px 14px; font-size: 0.78rem; font-weight: 700; margin-bottom: 18px;"></div>
+
+          <div style="overflow-x: auto;">
+            <table class="ledger-table" style="margin-top: 0;">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Date / Time</th>
+                  <th>Pax</th>
+                  <th>Notes</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservations-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: OWNER ADMIN DASHBOARD (Owner PIN Only) -->
+      <section id="owner-view" class="view-section" style="display: none; margin-top: 28px;">
+        <div class="owner-dashboard-container">
+          <div class="portal-section-header" style="margin-bottom: 28px;">
+            <div>
+              <h2 class="portal-section-title">OWNER ADMIN DASHBOARD</h2>
+              <p class="portal-section-subtitle">KPIs, Points Liability, Automated WhatsApp Cron &amp; Audit Ledger</p>
+            </div>
+          </div>
+
+          <!-- 4 KPI Metric Cards -->
+          <div class="kpi-metric-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Members</div>
+              <div class="kpi-value" id="kpi-total-members">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Active Points Liability</div>
+              <div class="kpi-value" id="kpi-points-liability">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Expiring Soon (≤ 7d)</div>
+              <div class="kpi-value" id="kpi-expiring-soon" style="color: #9a3412;">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Frozen Grace Accounts</div>
+              <div class="kpi-value" id="kpi-frozen-grace" style="color: #b91c1c;">0</div>
+            </div>
+          </div>
+
+          <!-- Daily 10:00 AM Cron Simulator -->
+          <div class="cron-sim-box">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; margin-bottom: 12px;">
+              <div style="max-width: 680px;">
+                <h3 style="font-size: 1rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;">Daily 10:00 AM Expiry Check</h3>
+                <p style="font-size: 0.85rem; color: #595959; margin-top: 6px;">
+                  Scans Cloud Firestore for members expiring within 7 days to preview automated WhatsApp renewal reminders, and executes Day 188+ point resets to 0 PTS.
+                </p>
+              </div>
+              <button type="button" class="view-btn" style="margin: 0; padding: 12px 20px; white-space: nowrap; gap: 8px;" onclick="BNB.StaffPortal.runCronSimulation(this)">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Simulate Daily 10:00 AM Cron</span>
+              </button>
+            </div>
+
+            <div id="cron-output-box" style="display: none; background: #fff; border: 1px solid #000; padding: 16px; margin-top: 15px; font-family: var(--font-mono, monospace); font-size: 0.82rem; white-space: pre-wrap;"></div>
+          </div>
+
+          <!-- Owner Staff Accounts Management -->
+          <div id="owner-staff-section" class="cron-sim-box" style="margin-bottom: 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 16px;">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;">Staff Accounts</h3>
+                <p style="font-size: 0.85rem; color: #595959; margin-top: 4px;">Manage Bartender and Owner phone credentials for Staff Portal access.</p>
+              </div>
+              <button type="button" class="view-btn" style="margin: 0; padding: 10px 18px;" onclick="BNB.StaffPortal.openAddStaffModal()">+ Add Staff</button>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="ledger-table" style="margin-top: 0;">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-staff-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Owner Customer Members Directory -->
+          <div id="owner-members-section" class="cron-sim-box" style="margin-bottom: 32px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 16px;">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;">Customer Members</h3>
+                <p style="font-size: 0.85rem; color: #595959; margin-top: 4px;">Search registered club members to edit profile details, migrate phone numbers, or reset 4-digit PINs.</p>
+              </div>
+              <input type="text" id="owner-member-search" placeholder="Search by name or phone..." oninput="BNB.StaffPortal.renderOwnerMembersTable()" aria-label="Search customer members" style="width: 260px; max-width: 100%; margin: 0; min-height: 40px; padding: 8px 12px; font-size: 0.85rem;">
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="ledger-table" style="margin-top: 0;">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>DOB</th>
+                    <th>Points</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-members-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Master Transaction Audit Ledger -->
+          <div>
+            <div class="portal-section-header" style="margin-bottom: 15px;">
+              <div style="font-weight: 900; letter-spacing: 2px; text-transform: uppercase;">Master Transaction Audit Log</div>
+              <div>
+                <select id="audit-filter" onchange="BNB.StaffPortal.renderAuditLedger()" aria-label="Filter audit transactions" style="padding: 8px 40px 8px 12px; min-height: 40px; font-size: 0.82rem; border: 1px solid #000; margin: 0; width: auto;">
+                  <option value="ALL">All Event Types</option>
+                  <option value="EARN">Points Earned</option>
+                  <option value="REDEEM_VOUCHER">Voucher Redemptions</option>
+                  <option value="BURN_TICKET">Ticket / Online Claims</option>
+                  <option value="TRANSFER">Point Transfers</option>
+                  <option value="RENEW">Renewals</option>
+                  <option value="EXPIRE_RESET">Day 188+ Resets</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Member</th>
+                    <th>Type</th>
+                    <th>Delta</th>
+                    <th>Balance</th>
+                    <th>Reference</th>
+                    <th>Actor</th>
+                  </tr>
+                </thead>
+                <tbody id="owner-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="page-footer">
+        <p>© 2026 Brew &amp; Bites Artisan Cafe. All Rights Reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Message Preview Modal (Owner Cron) -->
+  <div id="whatsapp-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="whatsapp-modal-heading" style="display: none;">
+    <div class="whatsapp-modal-wrapper">
+      <div class="whatsapp-header">
+        <div class="whatsapp-avatar" aria-hidden="true">
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+        </div>
+        <div>
+          <div id="whatsapp-modal-heading" style="font-weight: 900; font-size: 0.9rem;">Brew &amp; Bites Automated Bot</div>
+          <div id="whatsapp-target-info" style="font-size: 0.75rem; color: #cdeae5;">10:00 AM Expiry Reminder Preview</div>
+        </div>
+      </div>
+
+      <div class="whatsapp-chat-body">
+        <div class="whatsapp-bubble" id="whatsapp-bubble-text"></div>
+      </div>
+
+      <div class="whatsapp-action-footer">
+        <a id="whatsapp-send-link" href="#" target="_blank" rel="noopener" class="quick-add-btn" style="text-decoration: none; min-height: 40px; padding: 8px 12px; display: none;">Send via WhatsApp &rarr;</a>
+        <button type="button" class="view-btn" style="margin: 0; padding: 8px 14px; min-height: 40px;" onclick="BNB.StaffPortal.closeWhatsappModal()">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Counter Quick Register Modal (Bartender) -->
+  <div id="counter-register-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="counter-reg-heading" style="display: none;">
+    <div class="modal-content-box">
+      <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="BNB.StaffPortal.closeCounterRegisterModal()">&times;</button>
+      <h3 id="counter-reg-heading" style="letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">Quick-Register Member</h3>
+      <p style="font-size: 0.84rem; color: #595959; margin-bottom: 20px;">Walk-in counter signup. PIN is automatically set to the last 4 digits of the phone number.</p>
+
+      <form onsubmit="BNB.StaffPortal.handleCounterRegister(event)">
+        <label for="counter-reg-name">CUSTOMER NAME</label>
+        <input type="text" id="counter-reg-name" placeholder="e.g. David Lim" required>
+
+        <label for="counter-reg-phone">PHONE NUMBER</label>
+        <input type="text" id="counter-reg-phone" placeholder="e.g. 016-789 1234" required>
+
+        <label for="counter-reg-dob">DATE OF BIRTH (OPTIONAL)</label>
+        <input type="date" id="counter-reg-dob">
+
+        <div id="counter-reg-error-msg" style="color: #b91c1c; font-size: 0.82rem; font-weight: 700; margin-bottom: 15px; display: none;"></div>
+
+        <input type="submit" value="Enroll Member (+180 Days)" style="width: 100%;">
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Staff Account Modal (Owner Only) -->
+  <div id="add-staff-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-staff-heading" style="display: none;">
+    <div class="modal-content-box">
+      <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="BNB.StaffPortal.closeAddStaffModal()">&times;</button>
+      <h3 id="add-staff-heading" style="letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">Add Staff Account</h3>
+      <p style="font-size: 0.84rem; color: #595959; margin-bottom: 20px;">Create a Bartender or Owner login credential using their Malaysian mobile number and 4-digit PIN.</p>
+
+      <form onsubmit="BNB.StaffPortal.handleAddStaff(event)">
+        <label for="new-staff-name">STAFF NAME</label>
+        <input type="text" id="new-staff-name" placeholder="e.g. Amirul Hakim" required>
+
+        <label for="new-staff-phone">PHONE NUMBER</label>
+        <input type="text" id="new-staff-phone" placeholder="012-345 6789" required>
+
+        <label for="new-staff-role">ROLE</label>
+        <select id="new-staff-role" required>
+          <option value="BARTENDER">BARTENDER (Counter Portal Only)</option>
+          <option value="OWNER">OWNER (Counter + Owner Dashboard)</option>
+        </select>
+
+        <label for="new-staff-pin">4-DIGIT PIN</label>
+        <input type="password" id="new-staff-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" required>
+
+        <div id="new-staff-error" style="color: #b91c1c; font-size: 0.82rem; font-weight: 700; margin-bottom: 15px; display: none;"></div>
+
+        <input type="submit" value="Save Staff Account" style="width: 100%;">
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Staff Account Modal (Owner Only) -->
+  <div id="edit-staff-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-staff-heading" style="display: none;">
+    <div class="modal-content-box">
+      <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="BNB.StaffPortal.closeEditStaffModal()">&times;</button>
+      <h3 id="edit-staff-heading" style="letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">Edit Staff Account</h3>
+      <p style="font-size: 0.84rem; color: #595959; margin-bottom: 20px;">Update staff name, phone, role, or reset their 4-digit PIN (clearing any PIN lockout).</p>
+
+      <form onsubmit="BNB.StaffPortal.handleEditStaff(event)">
+        <input type="hidden" id="edit-staff-old-id">
+
+        <label for="edit-staff-name">STAFF NAME</label>
+        <input type="text" id="edit-staff-name" required>
+
+        <label for="edit-staff-phone">PHONE NUMBER</label>
+        <input type="text" id="edit-staff-phone" placeholder="012-345 6789" required>
+
+        <label for="edit-staff-role">ROLE</label>
+        <select id="edit-staff-role" required>
+          <option value="BARTENDER">BARTENDER (Counter Portal Only)</option>
+          <option value="OWNER">OWNER (Counter + Owner Dashboard)</option>
+        </select>
+        <div id="edit-staff-role-note" style="display: none; font-size: 0.8rem; color: #595959; margin: -10px 0 14px;">Active Owner session role cannot be changed.</div>
+
+        <label for="edit-staff-pin">NEW 4-DIGIT PIN (OPTIONAL)</label>
+        <input type="password" id="edit-staff-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Leave blank to keep current PIN" autocomplete="new-password">
+        <p style="font-size: 0.8rem; color: #595959; margin: -10px 0 16px;">Leave blank to keep the existing PIN. Entering a new PIN also clears any 5-attempt lockout.</p>
+
+        <div id="edit-staff-error" style="color: #b91c1c; font-size: 0.82rem; font-weight: 700; margin-bottom: 15px; display: none;"></div>
+
+        <input type="submit" value="Save Staff Changes" style="width: 100%;">
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Customer Member Modal (Owner Only) -->
+  <div id="edit-member-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-member-heading" style="display: none;">
+    <div class="modal-content-box">
+      <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="BNB.StaffPortal.closeEditMemberModal()">&times;</button>
+      <h3 id="edit-member-heading" style="letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;">Edit / Delete Member</h3>
+      <p style="font-size: 0.84rem; color: #595959; margin-bottom: 20px;">Fix mistyped phone numbers, update profile details, reset PINs, or delete a typo account to free up its phone number.</p>
+
+      <form onsubmit="BNB.StaffPortal.handleEditMember(event)">
+        <input type="hidden" id="edit-member-old-id">
+
+        <label for="edit-member-name">FULL NAME</label>
+        <input type="text" id="edit-member-name" required>
+
+        <label for="edit-member-phone">PHONE NUMBER</label>
+        <input type="text" id="edit-member-phone" placeholder="012-345 6789" required>
+
+        <label for="edit-member-dob">DATE OF BIRTH</label>
+        <input type="date" id="edit-member-dob">
+
+        <label for="edit-member-pin">NEW 4-DIGIT PIN (OPTIONAL)</label>
+        <input type="password" id="edit-member-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Leave blank to keep current PIN" autocomplete="new-password">
+        <p style="font-size: 0.8rem; color: #595959; margin: -10px 0 16px;">Setting a new PIN clears any PIN lockout. Changing phone migrates member points, vouchers, and history.</p>
+
+        <div id="edit-member-error" style="color: #b91c1c; font-size: 0.82rem; font-weight: 700; margin-bottom: 15px; display: none;"></div>
+
+        <input type="submit" value="Save Member Changes" style="width: 100%;">
+      </form>
+
+      <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid #d4d4d4;">
+        <div style="font-size: 0.75rem; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; color: #b91c1c; margin-bottom: 6px;">Danger Zone</div>
+        <p style="font-size: 0.8rem; color: #595959; margin-bottom: 12px;">Permanently removes this member document to free up the phone number (for typo or duplicate cleanup).</p>
+        <button type="button" id="btn-delete-member" class="btn-danger-outline" onclick="BNB.StaffPortal.handleDeleteMember(this)">Delete Member Account</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join the Club | Brew & Bites</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="page-wrapper">
+    <div id="page-hori-navi">
+      <a href="index.html" class="logo">BREW &amp; BITES</a>
+      <ul id="hori-navi">
+        <li><a href="reserve.html">Reserve</a></li>
+        <li><a href="login.html" data-nav-auth="true">Sign In</a></li>
+      </ul>
+    </div>
+
+    <main class="page-main page-main--centered">
+      <div class="surface-card surface-card--md">
+        <h1 class="surface-card-title" style="text-align: center;">JOIN THE CLUB</h1>
+        <p class="surface-card-subtitle" style="text-align: center;">
+          Earn RM 1 = 10 PTS · 1,000 PTS = Free Handcrafted Drink · 180-Day Validity
+        </p>
+
+        <form id="page-register-form" action="member.html">
+          <label for="page-reg-name">FULL NAME</label>
+          <input type="text" id="page-reg-name" placeholder="e.g. Alex Chen" autocomplete="name" required>
+
+          <label for="page-reg-phone">PHONE NUMBER</label>
+          <input type="text" id="page-reg-phone" placeholder="012-345 6789" inputmode="tel" autocomplete="tel" required>
+
+          <label for="page-reg-dob">DATE OF BIRTH (FOR BIRTHDAY PERKS)</label>
+          <input type="date" id="page-reg-dob" required>
+
+          <label for="page-reg-pin">CREATE 4-DIGIT PIN</label>
+          <input type="password" id="page-reg-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" autocomplete="new-password" required>
+
+          <div id="page-register-error" style="display: none; color: #b91c1c; font-size: 0.85rem; font-weight: 700; margin-bottom: 15px;"></div>
+
+          <input type="submit" value="Join Club (+180 Days)" style="width: 100%;">
+        </form>
+
+        <p class="surface-card-helper">
+          <a href="login.html">Already a member? Sign In &rarr;</a>
+        </p>
+      </div>
+    </main>
+
+    <div id="page-footer">
+      <p>© 2026 Brew & Bites Artisan Cafe. All Rights Reserved.</p>
+    </div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

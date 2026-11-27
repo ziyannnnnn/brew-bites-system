@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Brew &amp; Bites</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="page-wrapper">
+    <div id="page-hori-navi">
+      <a href="index.html" class="logo">BREW &amp; BITES</a>
+      <ul id="hori-navi">
+        <li><a href="reserve.html">Reserve</a></li>
+        <li><a href="login.html" data-nav-auth="true" aria-current="page">Sign In</a></li>
+      </ul>
+    </div>
+
+    <main class="page-main page-main--centered">
+      <div class="surface-card">
+        <h1 class="surface-card-title">MEMBER SIGN IN</h1>
+        <p class="surface-card-subtitle">Sign in with your registered phone number and 4-digit PIN.</p>
+
+        <form id="page-login-form" action="member.html">
+          <label for="page-login-phone">PHONE NUMBER</label>
+          <input type="text" id="page-login-phone" placeholder="012-345 6789" autocomplete="tel" required>
+
+          <label for="page-login-pin">4-DIGIT PIN</label>
+          <input type="password" id="page-login-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="••••" autocomplete="current-password" required>
+
+          <div id="page-login-error" style="display: none; color: #b91c1c; font-size: 0.85rem; font-weight: 700; margin-bottom: 15px;"></div>
+
+          <input type="submit" value="Sign In to Club Pass" style="width: 100%;">
+        </form>
+
+        <p class="surface-card-helper">
+          <a href="register.html">New to Brew &amp; Bites? Join the Club &rarr;</a>
+        </p>
+      </div>
+    </main>
+
+    <div id="page-footer">
+      <p>© 2026 Brew &amp; Bites Artisan Cafe. All Rights Reserved. · <a href="staff.html">Staff Portal &rarr;</a></p>
+    </div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserve a Table | Brew &amp; Bites</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="page-wrapper">
+    <div id="page-hori-navi">
+      <a href="index.html" class="logo">BREW &amp; BITES</a>
+      <ul id="hori-navi">
+        <li><a href="reserve.html" aria-current="page">Reserve</a></li>
+        <li><a href="login.html" data-nav-auth="true">Sign In</a></li>
+      </ul>
+    </div>
+
+    <main class="page-main">
+      <div class="surface-card surface-card--wide">
+        <h1 class="surface-card-title" style="text-align: center;">RESERVE A TABLE</h1>
+        <p class="surface-card-subtitle" style="text-align: center;">
+          Daily 10:00 AM – 9:00 PM · Instant Booking Code
+        </p>
+
+      <!-- Reservation Form Card -->
+      <div id="reserve-form-card">
+        <form id="reserve-form">
+          <label for="reserve-name">FULL NAME</label>
+          <input type="text" id="reserve-name" placeholder="e.g. Alex Chen" autocomplete="name" required>
+
+          <label for="reserve-phone">PHONE NUMBER</label>
+          <input type="text" id="reserve-phone" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label for="reserve-date">DATE</label>
+              <input type="date" id="reserve-date" required>
+            </div>
+            <div>
+              <label for="reserve-time">TIME SLOT</label>
+              <select id="reserve-time" required>
+                <option value="10:00">10:00 AM</option>
+                <option value="10:30">10:30 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="11:30">11:30 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="12:30">12:30 PM</option>
+                <option value="13:00">1:00 PM</option>
+                <option value="13:30">1:30 PM</option>
+                <option value="14:00">2:00 PM</option>
+                <option value="14:30">2:30 PM</option>
+                <option value="15:00">3:00 PM</option>
+                <option value="15:30">3:30 PM</option>
+                <option value="16:00">4:00 PM</option>
+                <option value="16:30">4:30 PM</option>
+                <option value="17:00">5:00 PM</option>
+                <option value="17:30">5:30 PM</option>
+                <option value="18:00">6:00 PM</option>
+                <option value="18:30">6:30 PM</option>
+                <option value="19:00">7:00 PM</option>
+                <option value="19:30">7:30 PM</option>
+                <option value="20:00">8:00 PM</option>
+                <option value="20:30">8:30 PM</option>
+                <option value="21:00">9:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="reserve-pax">PARTY SIZE</label>
+          <select id="reserve-pax" required>
+            <option value="1">1 Pax</option>
+            <option value="2" selected>2 Pax</option>
+            <option value="3">3 Pax</option>
+            <option value="4">4 Pax</option>
+            <option value="5">5 Pax</option>
+            <option value="6">6 Pax</option>
+            <option value="7">7 Pax</option>
+            <option value="8">8 Pax</option>
+            <option value="9">9 Pax</option>
+            <option value="10+">10+ Pax</option>
+          </select>
+
+          <label for="reserve-notes">OPTIONAL NOTES</label>
+          <textarea id="reserve-notes" rows="3" placeholder="e.g. Window seat, birthday celebration, baby chair..."></textarea>
+
+          <div id="reserve-error" style="display: none; color: #b91c1c; font-size: 0.78rem; font-weight: 700; margin-bottom: 15px;"></div>
+
+          <input type="submit" value="Confirm Table Reservation" style="width: 100%;">
+        </form>
+      </div>
+
+      <!-- Booking Confirmation Card -->
+      <div id="reserve-confirmation-card" style="display: none;">
+        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px;">
+          <span id="reserve-confirm-status-badge" style="display: inline-block; background: #fff7ed; color: #9a3412; border: 1px solid #9a3412; padding: 4px 10px; font-size: 0.75rem; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase;">
+            PENDING CONFIRMATION
+          </span>
+          <div style="font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; color: #595959; margin-top: 14px; text-transform: uppercase;">
+            Booking Code
+          </div>
+          <div id="reserve-confirm-code" style="font-family: var(--font-mono); font-size: 2rem; font-weight: 700; letter-spacing: 4px; margin-top: 4px; font-variant-numeric: tabular-nums;">RSV-00000</div>
+
+          <button type="button" id="btn-copy-reserve-code" class="quick-add-btn" style="margin-top: 12px; min-height: 40px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px;" onclick="BNB.Pages.copyReservationCode()">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            <span>Copy Code</span>
+          </button>
+
+          <div id="reserve-arrival-notice" style="background: #111111; color: #ffffff; border: 2px solid #000000; padding: 12px 14px; margin-top: 16px; font-size: 0.84rem; line-height: 1.5; font-weight: 600;">
+            Please save or screenshot this Booking Code and kindly show it to our staff upon arrival.
+          </div>
+        </div>
+
+        <div style="font-size: 0.85rem; line-height: 1.9;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0;">
+            <span style="color: #595959;">Guest Name</span>
+            <b id="reserve-confirm-name"></b>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0;">
+            <span style="color: #595959;">Phone</span>
+            <b id="reserve-confirm-phone" style="font-variant-numeric: tabular-nums;"></b>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0;">
+            <span style="color: #595959;">Date</span>
+            <b id="reserve-confirm-date" style="font-variant-numeric: tabular-nums;"></b>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0;">
+            <span style="color: #595959;">Time Slot</span>
+            <b id="reserve-confirm-time"></b>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0;">
+            <span style="color: #595959;">Party Size</span>
+            <b id="reserve-confirm-pax"></b>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 4px 0; gap: 16px;">
+            <span style="color: #595959; flex-shrink: 0;">Notes</span>
+            <b id="reserve-confirm-notes" style="text-align: right;"></b>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px;">
+          <button type="button" class="quick-add-btn" style="flex: 1; min-width: 160px; min-height: 44px;" onclick="BNB.Pages.resetReserveForm()">Book Another Table</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Find My Booking Lookup Card -->
+      <div id="reserve-lookup-card" class="surface-card surface-card--wide" style="margin-top: 24px; padding: 28px 32px;">
+        <h2 style="font-size: 1.05rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px;">Already Booked? Check Your Booking Code</h2>
+        <p style="font-size: 0.85rem; color: #595959; margin-bottom: 16px;">
+          Enter your registered mobile number to view upcoming booking codes and live confirmation status.
+        </p>
+
+        <form id="reserve-lookup-form" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch;">
+          <input type="text" id="reserve-lookup-phone" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" aria-label="Phone number to find booking" required style="margin: 0; flex: 1 1 200px;">
+          <input type="submit" value="Find Booking" style="margin: 0; flex: 0 0 auto;">
+        </form>
+
+        <div id="reserve-lookup-error" style="display: none; color: #b91c1c; font-size: 0.85rem; font-weight: 700; margin-top: 10px;"></div>
+        <div id="reserve-lookup-results" style="margin-top: 14px;"></div>
+      </div>
+    </main>
+
+    <div id="page-footer">
+      <p>© 2026 Brew &amp; Bites Artisan Cafe. All Rights Reserved.</p>
+    </div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1391 @@
+/* ========================================================
+   Brew & Bites — Membership & Loyalty PWA Styles
+   Strict Architectural Monochrome, Inter Font & Ergonomic Touch Targets
+   ======================================================== */
+
+/* Consistent Inline Monochrome SVG Icon Sizing */
+.ui-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ui-icon-lg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Top Staff Bar (#staff-top-bar & legacy #demo-role-bar shared styling) */
+#demo-role-bar,
+#staff-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #000000;
+  color: #ffffff;
+  padding: 14px 20px;
+  padding-top: max(14px, env(safe-area-inset-top));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  border-bottom: 2px solid #2a2a2a;
+}
+
+.portal-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-bottom: 2px solid #000000;
+  padding: 8px 0 14px;
+  margin-bottom: 24px;
+}
+
+.portal-section-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.portal-section-subtitle {
+  font-size: 0.85rem;
+  color: #595959;
+  margin-top: 4px;
+}
+
+/* Staff PIN Gate Screen (staff.html) */
+.staff-auth-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #ffffff;
+}
+
+.staff-gate-card {
+  width: 100%;
+  max-width: 420px;
+  border: 2px solid #000000;
+  padding: 36px 30px;
+  background: #ffffff;
+}
+
+.staff-portal-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 max(20px, env(safe-area-inset-left)) 0 max(20px, env(safe-area-inset-right));
+}
+
+.demo-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-brand {
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  color: #ffffff;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity var(--motion-fast, 140ms);
+}
+
+a.demo-brand:hover {
+  opacity: 0.8;
+}
+
+.demo-tag {
+  background: #1f1f1f;
+  color: #e0e0e0;
+  border: 1px solid #4a4a4a;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.role-switcher-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-btn {
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid #4a4a4a;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background var(--motion-fast, 140ms) var(--ease-sharp, ease), color var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.role-btn:hover {
+  background: #2b2b2b;
+  color: #ffffff;
+  border-color: #777777;
+}
+
+.role-btn.active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.role-btn:focus-visible,
+.reset-db-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.reset-db-btn {
+  background: transparent;
+  color: #e0e0e0;
+  border: 1px solid #4a4a4a;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reset-db-btn:hover {
+  background: #222222;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.sign-out-btn {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  min-height: 38px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sign-out-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.btn-danger-outline {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: #ffffff;
+  color: #b91c1c;
+  border: 1px solid #b91c1c;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-danger-outline:hover {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+/* Sub-header Navigation (Return to main site) */
+.pwa-top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #000000;
+  margin-bottom: 28px;
+}
+
+.pwa-top-nav a {
+  color: #000000;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.pwa-top-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Quick Persona Selector Bar (Customer Demo) */
+.persona-bar {
+  background: #f7f7f7;
+  border: 1px solid #000000;
+  padding: 12px 14px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.persona-label {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #333333;
+  white-space: nowrap;
+}
+
+.persona-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.persona-btn {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.persona-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Customer Mobile Frame Container (375px–430px Optimized) */
+.customer-mobile-container {
+  max-width: 460px;
+  margin: 0 auto 56px auto;
+}
+
+/* #111 High-Contrast Matte Digital Member Card */
+.member-card-wrapper {
+  margin-bottom: 22px;
+}
+
+.digital-member-card {
+  background-color: #111111;
+  color: #ffffff;
+  border: 2px solid #000000;
+  padding: 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-noise-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.08) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.card-brand {
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 3px;
+  white-space: nowrap;
+}
+
+.card-tier {
+  font-size: 0.72rem;
+  letter-spacing: 1.8px;
+  font-weight: 700;
+  color: #e0e0e0;
+  text-transform: uppercase;
+  border: 1px solid #555555;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.card-middle-row {
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.card-member-name {
+  font-size: 1.2rem;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.card-member-phone {
+  font-size: 0.8rem;
+  color: #b0b0b0;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-points-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 12px 0;
+}
+
+.card-points-value {
+  font-size: clamp(2.25rem, 9vw, 2.85rem);
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-points-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #bbbbbb;
+  letter-spacing: 2px;
+}
+
+/* 1,000-Point Progress Bar with Quarter Benchmarks */
+.progress-container {
+  margin-top: 14px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #222222;
+  border: 1px solid #444444;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+  transition: width 360ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  color: #bdbdbd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+#card-progress-percent {
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Dynamic Lifecycle Expiry Badges (WCAG AA Contrast) */
+.card-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 15px;
+  border-top: 1px solid #2b2b2b;
+  margin-top: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.expiry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-active {
+  background: #e8f5e9;
+  color: #1b5e20;
+  border: 1px solid #2e7d32;
+}
+
+.badge-expiring {
+  background: #fffbeb;
+  color: #9a3412;
+  border: 1px solid #d97706;
+  animation: pulse-border 1.6s infinite;
+}
+
+.badge-frozen {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #dc2626;
+}
+
+.badge-expired {
+  background: #262626;
+  color: #ffffff;
+  border: 1px solid #737373;
+}
+
+@keyframes pulse-border {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.68; }
+}
+
+/* Birthday Callout Banner */
+.birthday-callout {
+  background: #000000;
+  color: #ffffff;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border: 2px solid #000000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.birthday-callout-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #444444;
+  background: #1a1a1a;
+  flex-shrink: 0;
+}
+
+.birthday-callout-text h4 {
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.birthday-callout-text p {
+  font-size: 0.8125rem;
+  color: #d4d4d4;
+  line-height: 1.4;
+}
+
+/* Action Grid (Customer App — Thumb-Friendly >= 68px) */
+.action-grid-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.pwa-action-btn {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  min-height: 68px;
+  padding: 14px 12px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms), opacity var(--motion-fast, 140ms);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pwa-action-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: #000000;
+}
+
+.pwa-action-btn:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+.pwa-action-btn:disabled {
+  background: #e5e5e5;
+  color: #707070;
+  border-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.pwa-btn-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pwa-btn-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  opacity: 0.82;
+}
+
+/* Two-Stage Drink Rewards & Wallet */
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #000000;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.section-header-title {
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.voucher-card {
+  border: 1px solid #000000;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.voucher-details h4 {
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.voucher-details p {
+  font-size: 0.8125rem;
+  color: #595959;
+  line-height: 1.4;
+}
+
+.voucher-btn {
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.voucher-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: #000000;
+}
+
+.voucher-btn:disabled {
+  background: #e5e5e5;
+  color: #707070;
+  border-color: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Lifecycle Warning & Frozen Notices */
+.lifecycle-notice {
+  padding: 12px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.notice-amber {
+  background: #fffbeb;
+  color: #9a3412;
+  border: 1px solid #d97706;
+}
+
+.notice-red {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #dc2626;
+}
+
+/* 15-Minute Countdown Ticket Pass Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px;
+  overflow-y: auto;
+}
+
+.ticket-pass-modal {
+  background: #ffffff;
+  border: 2px solid #000000;
+  max-width: 400px;
+  width: 100%;
+  padding: 28px 24px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+}
+
+.ticket-live-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #000000;
+  background: #f7f7f7;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.ticket-live-dot {
+  width: 7px;
+  height: 7px;
+  background: #1b5e20;
+  display: inline-block;
+  animation: pulse-border 1.2s infinite;
+}
+
+.ticket-header-brand {
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+
+.ticket-tagline {
+  font-size: 0.75rem;
+  letter-spacing: 1.8px;
+  color: #595959;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.ticket-code-box {
+  background: #111111;
+  color: #ffffff;
+  padding: 22px 16px;
+  margin-bottom: 16px;
+  border: 2px solid #000000;
+}
+
+.ticket-code-label {
+  font-size: 0.72rem;
+  letter-spacing: 1.8px;
+  color: #cccccc;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.ticket-code-value {
+  font-size: clamp(2.4rem, 11vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: 6px;
+  line-height: 1.05;
+  font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-timer-box {
+  border: 1px dashed #000000;
+  padding: 14px 12px;
+  margin-bottom: 20px;
+  background: #fafafa;
+}
+
+.ticket-timer-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #595959;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.ticket-timer-clock {
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: #b91c1c;
+  letter-spacing: 2px;
+  line-height: 1.1;
+  font-family: var(--font-mono, 'IBM Plex Mono', ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-barcode-svg {
+  width: 100%;
+  height: 36px;
+  display: block;
+  margin-bottom: 18px;
+}
+
+.ticket-pass-modal .view-btn {
+  min-height: 48px;
+}
+
+/* Standard Generic Form Modals (Transfer, Quick-Register) */
+.modal-content-box {
+  background: #ffffff;
+  border: 2px solid #000000;
+  max-width: 440px;
+  width: 100%;
+  padding: 28px 24px;
+  position: relative;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: #000000;
+  border: 1px solid transparent;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms);
+}
+
+.modal-close-btn:hover {
+  background: #f2f2f2;
+  border-color: #000000;
+}
+
+/* Transaction Ledger Table */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  margin-top: 12px;
+}
+
+.ledger-table th,
+.ledger-table td {
+  padding: 11px 8px;
+  border-bottom: 1px solid #e6e6e6;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-table th {
+  border-bottom: 2px solid #000000;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.delta-plus {
+  color: #1b5e20;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.delta-minus {
+  color: #b91c1c;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* ========================================================
+   Bartender Counter Portal Styles (One-Tap Tablet Ergonomics)
+   ======================================================== */
+.counter-portal-container {
+  max-width: 1040px;
+  margin: 0 auto 50px auto;
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 28px;
+  margin-top: 22px;
+  align-items: start;
+}
+
+.counter-grid > * {
+  min-width: 0;
+}
+
+.counter-search-box {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.counter-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #000000;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.counter-search-box input.counter-search-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px 12px 44px;
+  margin: 0;
+  border: 2px solid #000000;
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: #ffffff;
+}
+
+.search-results-list {
+  max-height: 540px;
+  overflow-y: auto;
+  border: 2px solid #000000;
+  background: #ffffff;
+}
+
+.search-item {
+  padding: 15px 16px;
+  border-bottom: 1px solid #e6e6e6;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  transition: background var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.search-item:last-child {
+  border-bottom: none;
+}
+
+.search-item:hover {
+  background: #f7f7f7;
+}
+
+.search-item.selected {
+  background: #f0f0f0;
+  border-left-color: #000000;
+}
+
+.search-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.search-item-name {
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.5px;
+}
+
+.search-item-phone {
+  font-size: 0.74rem;
+  color: #595959;
+  font-variant-numeric: tabular-nums;
+}
+
+.birthday-tag {
+  background: #000000;
+  color: #ffffff;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Active Member Action Workspace (Bartender View) */
+.active-member-card {
+  border: 2px solid #000000;
+  padding: 24px;
+  background: #ffffff;
+}
+
+.quick-points-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.quick-pts-btn {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  min-height: 56px;
+  padding: 12px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 900;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-fast, 140ms), color var(--motion-fast, 140ms), opacity var(--motion-fast, 140ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quick-pts-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.quick-pts-btn:active {
+  opacity: 0.8;
+}
+
+/* Align dynamically injected custom bill & ticket rows at equal 48px tap height */
+#counter-member-details-box #custom-bill-amount,
+#counter-member-details-box #burn-ticket-code {
+  min-height: 48px;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#counter-member-details-box .view-btn {
+  min-height: 48px;
+}
+
+/* ========================================================
+   Owner Admin Dashboard Styles
+   ======================================================== */
+.owner-dashboard-container {
+  max-width: 1100px;
+  margin: 0 auto 50px auto;
+}
+
+.kpi-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.kpi-card {
+  border: 2px solid #000000;
+  padding: 22px;
+  background: #ffffff;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #595959;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #000000;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cron-sim-box {
+  background: #fdfdfd;
+  border: 2px solid #000000;
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+/* WhatsApp Message Preview Modal */
+.whatsapp-modal-wrapper {
+  background: #efeae2;
+  border: 2px solid #075e54;
+  max-width: 440px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+}
+
+.whatsapp-header {
+  background: #075e54;
+  color: #ffffff;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.whatsapp-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% !important;
+  background: #ffffff;
+  color: #075e54;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.whatsapp-chat-body {
+  padding: 20px;
+  background-image: radial-gradient(#d3c8ba 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.whatsapp-bubble {
+  background: #ffffff;
+  padding: 12px 14px;
+  border-radius: 8px !important;
+  border-top-left-radius: 0 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #111111;
+  white-space: pre-line;
+  position: relative;
+}
+
+.whatsapp-time {
+  text-align: right;
+  font-size: 0.75rem;
+  color: #595959;
+  margin-top: 6px;
+}
+
+.whatsapp-action-footer {
+  background: #f0f0f0;
+  padding: 12px 18px;
+  border-top: 1px solid #dddddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ========================================================
+   Responsive Breakpoints (Mobile 375–430px & Tablet 769–1024px)
+   ======================================================== */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .counter-grid {
+    grid-template-columns: 0.95fr 1.15fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  #demo-role-bar,
+  #staff-top-bar {
+    padding: 12px 14px;
+    padding-top: max(12px, env(safe-area-inset-top));
+    gap: 8px;
+  }
+
+  .demo-title-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .role-switcher-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .role-btn {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 0.72rem;
+    letter-spacing: 0.6px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .reset-db-btn {
+    grid-column: 1 / -1;
+    min-height: 36px;
+    font-size: 0.72rem;
+  }
+
+  .pwa-top-nav {
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 0;
+    margin-bottom: 22px;
+  }
+
+  .counter-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .active-member-card {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .persona-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .persona-btn {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 0.72rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .kpi-metric-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .kpi-card {
+    padding: 16px;
+  }
+
+  .kpi-value {
+    font-size: 1.65rem;
+  }
+
+  .cron-sim-box {
+    padding: 18px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .voucher-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .voucher-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 430px) {
+  .digital-member-card {
+    padding: 20px;
+  }
+
+  .card-bottom-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ticket-pass-modal {
+    padding: 22px 18px;
+  }
+
+  .modal-content-box {
+    padding: 24px 18px;
+  }
+}
+
+/* ========================================================
+   Architectural Monochrome Skeleton UI
+   ======================================================== */
+@keyframes bnb-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-block {
+  border-radius: 0;
+  background-color: #ededed;
+  background-image: linear-gradient(90deg, #ededed 25%, #f7f7f7 50%, #ededed 75%);
+  background-size: 200% 100%;
+  animation: bnb-skeleton-shimmer 1.4s linear infinite;
+}
+
+.skeleton-dark {
+  border-radius: 0;
+  background-color: #1f1f1f;
+  background-image: linear-gradient(90deg, #1d1d1d 25%, #2f2f2f 50%, #1d1d1d 75%);
+  background-size: 200% 100%;
+  animation: bnb-skeleton-shimmer 1.4s linear infinite;
+}
+
+.skeleton-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.skeleton-member-card {
+  background-color: #111111;
+  border: 2px solid #000000;
+  border-radius: 0;
+  height: 250px;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.skeleton-card-top,
+.skeleton-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.skeleton-action-btn {
+  height: 68px;
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.skeleton-wallet-row {
+  height: 76px;
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+}
+
+.skeleton-wallet-row:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 430px) {
+  .skeleton-member-card {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block,
+  .skeleton-dark {
+    animation: none;
+    background-image: none;
+  }
+}
