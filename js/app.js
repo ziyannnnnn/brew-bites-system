@@ -1,19 +1,4 @@
-/**
- * Brew & Bites — Production Storefront, Cart & Cloud Firestore Loyalty Engine (js/app.js)
- * Modular Firebase Web SDK v11 (Zero-Build ES Module via Google CDN)
- *
- * Collections in Cloud Firestore (every document explicitly tagged outletId: "outlet_01"):
- * - members      (docId = normalized Malaysian phone, e.g. "0123456789")
- * - vouchers     (docId = "vch_<ts>_<rand>")
- * - transactions (docId = "txn_<ts>_<rand>")
- * - orders       (docId = "BB-<5digits>")
- * - staff        (docId = "<phoneNormalized>_<ROLE>")
- * - reservations (docId = "RSV-<5digits>")
- *
- * Local Browser Storage:
- * - localStorage:   bnb_cart_v1, bnb_active_order_v1, bnb_session_v1, bnb_last_reservation_v1
- * - sessionStorage: bnb_staff_session_v1
- */
+// Brew & Bites App
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import {
@@ -27,6 +12,7 @@ import {
   deleteDoc,
   query,
   where,
+  onSnapshot,
   runTransaction,
   writeBatch
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
@@ -76,7 +62,7 @@ const CATALOG = [
   { id: 'toast', name: 'Avocado Toast', price: 18.00, category: 'food', image: 'images/food.jpg', file: 'product-toast.html' }
 ];
 
-// Initialize Firebase only when valid keys are provided
+// Firebase Initialization
 const configured = isFirebaseConfigured();
 let firebaseApp = null;
 let db = null;
@@ -93,9 +79,7 @@ function ensureDb() {
   return db;
 }
 
-// ========================================================
-// HELPERS
-// ========================================================
+// Utility Helpers
 function nowIso() {
   return new Date().toISOString();
 }
@@ -121,8 +105,8 @@ function computeMemberStatus(expiresAt) {
   const diffDays = getDaysRemaining(expiresAt);
   if (diffDays > 7) return 'ACTIVE';
   if (diffDays >= 0) return 'EXPIRING_SOON';
-  if (diffDays >= -7) return 'FROZEN_GRACE'; // Days 181–187 (7-day grace)
-  return 'EXPIRED_RESET'; // Day 188+
+  if (diffDays >= -7) return 'FROZEN_GRACE';
+  return 'EXPIRED_RESET';
 }
 
 function isBirthdayMonth(dob) {
@@ -252,9 +236,7 @@ async function withButtonLoading(el, loadingText, asyncFn) {
   }
 }
 
-// ========================================================
-// TOAST NOTIFICATION SYSTEM
-// ========================================================
+// Toast Notifications
 const Toast = {
   show(message, actionText = null, actionCallback = null) {
     let toast = document.getElementById('bnb-toast');
@@ -283,9 +265,7 @@ const Toast = {
   }
 };
 
-// ========================================================
-// CLOUD FIRESTORE LOYALTY ENGINE
-// ========================================================
+// Loyalty Engine
 const Loyalty = {
   async getMembers() {
     const store = ensureDb();
@@ -351,7 +331,6 @@ const Loyalty = {
     const member = { id: snap.id, outletId: OUTLET_ID, ...snap.data() };
     member.status = computeMemberStatus(member.expiresAt);
 
-    // Enforce 15-min lockout after 5 wrong attempts
     if (member.pinLockedUntil) {
       const lockMs = new Date(member.pinLockedUntil).getTime();
       if (Date.now() < lockMs) {
@@ -506,7 +485,7 @@ const Loyalty = {
       };
     }
 
-    // Phone number migration: copy profile + move vouchers & transactions to new normalized phone
+    // Phone Migration
     const newRef = doc(store, 'members', newNorm);
     const [vSnap, tSnap] = await Promise.all([
       getDocs(query(collection(store, 'vouchers'), where('memberId', '==', oldId))),
@@ -637,7 +616,7 @@ const Loyalty = {
     const memberRef = doc(store, 'members', norm);
     const txnId = generateId('txn');
     const txnRef = doc(store, 'transactions', txnId);
-    const pointsEarned = Math.round(rmVal * 10); // RM 1 = 10 PTS
+    const pointsEarned = Math.round(rmVal * 10);
 
     const updatedMember = await runTransaction(store, async (tx) => {
       const snap = await tx.get(memberRef);
@@ -931,7 +910,6 @@ const Loyalty = {
       throw new Error('You cannot transfer points to your own account.');
     }
 
-    // Step 1: Verify sender PIN & persistent lockout first
     const authRes = await this.authenticate(senderId, pin);
     if (!authRes.success) {
       throw new Error(authRes.error);
@@ -1039,7 +1017,7 @@ const Loyalty = {
       const daysLeft = getDaysRemaining(member.expiresAt);
       const mRef = doc(store, 'members', member.id);
 
-      // 1. Expiring within 7 days (Days 174–180)
+      // Expiring Members
       if (daysLeft <= 7 && daysLeft >= 0) {
         const expiryDateStr = new Date(member.expiresAt).toLocaleDateString('en-MY', {
           day: '2-digit', month: 'short', year: 'numeric'
@@ -1058,7 +1036,7 @@ const Loyalty = {
         batch.update(mRef, { lastReminderSentAt: ts, outletId: OUTLET_ID });
       }
 
-      // 2. Day 188+ Reset (overdue > 7 days)
+      // Expired Member Reset
       if (daysLeft < -7) {
         if ((member.pointsBalance || 0) > 0) {
           const wiped = member.pointsBalance;
@@ -1106,9 +1084,7 @@ const Loyalty = {
   }
 };
 
-// ========================================================
-// CLOUD FIRESTORE ORDERS STORAGE (orders collection)
-// ========================================================
+// Orders Storage
 const Orders = {
   async getById(orderId) {
     const store = ensureDb();
@@ -1127,9 +1103,7 @@ const Orders = {
   }
 };
 
-// ========================================================
-// CLOUD FIRESTORE TABLE RESERVATIONS (reservations collection)
-// ========================================================
+// Table Reservations
 const Reservations = {
   async create({ name, phone, date, timeSlot, pax, notes = '' }) {
     const cleanName = String(name || '').trim();
@@ -1248,9 +1222,7 @@ const Reservations = {
   }
 };
 
-// ========================================================
-// CART ENGINE (localStorage bnb_cart_v1)
-// ========================================================
+// Cart Engine
 const Cart = {
   get() {
     try {
@@ -1416,9 +1388,7 @@ const Cart = {
   }
 };
 
-// ========================================================
-// AUTH & SESSION MANAGER (localStorage bnb_session_v1)
-// ========================================================
+// Auth Session Manager
 const Auth = {
   getSession() {
     try {
@@ -1461,7 +1431,6 @@ const Auth = {
         this.setSession(member);
         return member;
       }
-      // If document was deleted in Firestore, clear stale session
       localStorage.removeItem(KEYS.SESSION);
       this.updateNavUserState();
       return null;
@@ -1497,9 +1466,7 @@ const Auth = {
   }
 };
 
-// ========================================================
-// CHECKOUT, PAYMENT (WITH VOUCHER) & RATING FLOW
-// ========================================================
+// Checkout Flow
 const Checkout = {
   initCheckoutPage() {
     const summaryList = document.getElementById('checkout-items-summary');
@@ -1739,7 +1706,7 @@ const Checkout = {
               }
 
               if (mSnap && mSnap.exists() && finalTotal > 0) {
-                pointsAwarded = Math.round(finalTotal * 10); // RM 1 = 10 PTS
+                pointsAwarded = Math.round(finalTotal * 10);
                 runningBal += pointsAwarded;
                 runningLifetime += pointsAwarded;
 
@@ -1838,9 +1805,7 @@ const Checkout = {
   }
 };
 
-// ========================================================
-// LOGIN, REGISTER & DASHBOARD PAGES
-// ========================================================
+// Auth and Pages
 const Pages = {
   initLoginPage() {
     showConfigBanner();
@@ -2146,7 +2111,7 @@ const Pages = {
       };
     }
 
-    // Auto-restore active upcoming booking from localStorage + live Firestore status
+    // Restore Active Booking
     if (configured) {
       try {
         const rawLast = localStorage.getItem(KEYS.LAST_RESERVATION);
@@ -2179,9 +2144,7 @@ const Pages = {
   }
 };
 
-// ========================================================
-// CATALOG UI: QUICK-ADD BUTTONS & PRODUCT DETAIL FORMS
-// ========================================================
+// Catalog UI
 const CatalogUI = {
   initProductDetailPages() {
     const form = document.querySelector('form[action="cart.html"]');
@@ -2254,9 +2217,7 @@ const CatalogUI = {
   }
 };
 
-// ========================================================
-// CUSTOMER MEMBER PASS PAGE (member.html — AUTHENTICATED ONLY)
-// ========================================================
+// Member Pass Page
 const MemberPage = {
   activeCountdownInterval: null,
   currentMember: null,
@@ -2581,9 +2542,7 @@ const MemberPage = {
   }
 };
 
-// ========================================================
-// STAFF ACCOUNTS FIRESTORE ENGINE (staff collection)
-// ========================================================
+// Staff Accounts Engine
 const StaffDB = {
   async authenticate(phone, pin) {
     const norm = normalizePhone(phone);
@@ -2596,7 +2555,7 @@ const StaffDB = {
       return { success: false, error: 'PIN must be exactly 4 digits.' };
     }
 
-    // Local bootstrap fallback before Firebase keys are pasted
+    // Local Bootstrap Fallback
     if (!configured) {
       const match = DEFAULT_STAFF_ACCOUNTS.find(
         s => s.phoneNormalized === norm && s.active !== false && String(s.pin) === cleanPin
@@ -2637,7 +2596,7 @@ const StaffDB = {
       return { success: true, staff: matched };
     }
 
-    // Auto-bootstrap default Bartender / Owner account into Firestore on first login
+    // Default Staff Bootstrap
     const def = DEFAULT_STAFF_ACCOUNTS.find(d => d.phoneNormalized === norm && d.pin === cleanPin);
     if (def && !docs.some(x => x.id === def.id)) {
       const bootstrapDoc = {
@@ -2875,9 +2834,7 @@ const StaffDB = {
     if (newId !== cleanOldId) {
       try {
         await deleteDoc(oldRef);
-      } catch (_) {
-        // Old doc already safely deactivated inside transaction
-      }
+      } catch (_) {}
     }
 
     return updatedDoc;
@@ -2902,9 +2859,7 @@ const StaffDB = {
   }
 };
 
-// ========================================================
-// STAFF PORTAL CONTROLLER (staff.html — PHONE + PIN GATED)
-// ========================================================
+// Staff Portal Controller
 const StaffPortal = {
   staffSession: null,
   activeView: 'bartender',
@@ -2914,6 +2869,9 @@ const StaffPortal = {
   reservationsCache: [],
   reservationFilter: 'upcoming',
   reservationsLoadError: null,
+  reservationUnsub: null,
+  soundEnabled: true,
+  alertAudio: new Audio('notification.mp3'),
   selectedMemberId: null,
 
   getSession() {
@@ -2962,6 +2920,7 @@ const StaffPortal = {
 
   async handleStaffLogin(e) {
     e.preventDefault();
+    this.unlockAlertAudio();
     const form = e.target;
     const submitBtn = form.querySelector('input[type="submit"]');
     const phoneInput = document.getElementById('staff-phone-input');
@@ -3008,6 +2967,7 @@ const StaffPortal = {
   },
 
   logout() {
+    this.stopReservationListener();
     this.clearSession();
     this.membersCache = [];
     this.transactionsCache = [];
@@ -3015,6 +2975,7 @@ const StaffPortal = {
     this.reservationsCache = [];
     this.reservationsLoadError = null;
     this.selectedMemberId = null;
+    this.updatePendingReservationsBadge();
     this.renderAuthGate();
   },
 
@@ -3025,6 +2986,7 @@ const StaffPortal = {
     if (shell) shell.style.display = 'block';
 
     showConfigBanner('staff-portal-wrapper');
+    this.updateSoundToggleButton();
 
     const isOwner = this.staffSession && this.staffSession.role === 'OWNER';
     const roleBadge = document.getElementById('staff-role-badge');
@@ -3044,7 +3006,136 @@ const StaffPortal = {
     }
 
     this.switchTab(this.activeView);
+    if (configured) {
+      this.startReservationListener();
+    }
     await this.refreshData();
+  },
+
+  // Live Reservation Alerts
+  unlockAlertAudio() {
+    if (!this.alertAudio) return;
+    try {
+      this.alertAudio.muted = true;
+      const playPromise = this.alertAudio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(() => {
+          this.alertAudio.pause();
+          this.alertAudio.currentTime = 0;
+          this.alertAudio.muted = false;
+        }).catch(() => {
+          this.alertAudio.muted = false;
+        });
+      } else {
+        this.alertAudio.pause();
+        this.alertAudio.currentTime = 0;
+        this.alertAudio.muted = false;
+      }
+    } catch (_) {
+      this.alertAudio.muted = false;
+    }
+  },
+
+  playReservationAlert() {
+    if (!this.soundEnabled || !this.alertAudio) return;
+    try {
+      this.alertAudio.muted = false;
+      this.alertAudio.currentTime = 0;
+      const playPromise = this.alertAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    } catch (_) {}
+  },
+
+  toggleSound() {
+    this.soundEnabled = !this.soundEnabled;
+    if (this.soundEnabled) {
+      this.unlockAlertAudio();
+    }
+    this.updateSoundToggleButton();
+    Toast.show(`Reservation sound alerts: ${this.soundEnabled ? 'ON' : 'OFF'}`);
+  },
+
+  updateSoundToggleButton() {
+    const btn = document.getElementById('btn-staff-sound');
+    if (!btn) return;
+    const label = btn.querySelector('span');
+    if (label) {
+      label.textContent = `Sound: ${this.soundEnabled ? 'ON' : 'OFF'}`;
+    }
+    btn.setAttribute('aria-pressed', this.soundEnabled ? 'true' : 'false');
+  },
+
+  updatePendingReservationsBadge() {
+    const badge = document.getElementById('nav-res-pending-badge');
+    if (!badge) return;
+    const todayStr = getLocalTodayDateStr();
+    const pendingCount = this.reservationsCache.filter(r =>
+      String(r.date || '') >= todayStr &&
+      String(r.status || 'PENDING').toUpperCase() === 'PENDING'
+    ).length;
+
+    badge.textContent = String(pendingCount);
+    badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+  },
+
+  stopReservationListener() {
+    if (typeof this.reservationUnsub === 'function') {
+      this.reservationUnsub();
+    }
+    this.reservationUnsub = null;
+  },
+
+  startReservationListener() {
+    this.stopReservationListener();
+    if (!configured) return;
+
+    let isInitialSnapshot = true;
+    this.reservationUnsub = onSnapshot(
+      collection(ensureDb(), 'reservations'),
+      (snapshot) => {
+        const list = [];
+        snapshot.forEach(d => {
+          list.push({ id: d.id, outletId: OUTLET_ID, ...d.data() });
+        });
+        list.sort((a, b) => {
+          const dateCmp = String(a.date || '').localeCompare(String(b.date || ''));
+          if (dateCmp !== 0) return dateCmp;
+          const timeCmp = String(a.timeSlot || '').localeCompare(String(b.timeSlot || ''));
+          if (timeCmp !== 0) return timeCmp;
+          return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+        });
+
+        this.reservationsCache = list;
+        this.reservationsLoadError = null;
+        this.renderReservationsTable();
+        this.updatePendingReservationsBadge();
+
+        if (!isInitialSnapshot) {
+          const addedPending = snapshot.docChanges()
+            .filter(change => change.type === 'added')
+            .map(change => ({ id: change.doc.id, ...change.doc.data() }))
+            .filter(docData => String(docData.status || 'PENDING').toUpperCase() === 'PENDING');
+
+          if (addedPending.length > 0) {
+            this.playReservationAlert();
+            addedPending.forEach(docData => {
+              const timeText = docData.timeLabel || docData.timeSlot || '';
+              Toast.show(`New reservation: ${docData.name} (${docData.pax} Pax · ${timeText})`);
+            });
+          }
+        }
+        isInitialSnapshot = false;
+      },
+      (err) => {
+        this.reservationsLoadError = err && (err.code === 'permission-denied' || /permission/i.test(err.message || ''))
+          ? 'Publish the "reservations" rules from README.md in Firebase Console to load table reservations.'
+          : (err?.message || 'Unable to load table reservations.');
+        this.renderReservationsTable();
+        this.updatePendingReservationsBadge();
+      }
+    );
   },
 
   switchTab(view) {
@@ -3132,7 +3223,7 @@ const StaffPortal = {
     });
   },
 
-  // --- Bartender Counter Directory & Operations ---
+  // Counter Directory
   renderCounterDirectory() {
     const input = document.getElementById('counter-search-input');
     const queryStr = (input ? input.value : '').trim().toLowerCase();
@@ -3363,7 +3454,7 @@ const StaffPortal = {
     });
   },
 
-  // --- Owner Admin Dashboard ---
+  // Owner Dashboard
   renderOwnerDashboard() {
     const kpis = Loyalty.computeKpis(this.membersCache);
     const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -3772,6 +3863,7 @@ const StaffPortal = {
   },
 
   renderReservationsTable() {
+    this.updatePendingReservationsBadge();
     const tbody = document.getElementById('reservations-tbody');
     const countEl = document.getElementById('reservations-count');
     const errBanner = document.getElementById('reservations-error-banner');
@@ -3868,9 +3960,7 @@ const StaffPortal = {
   }
 };
 
-// ========================================================
-// EXPOSE GLOBAL API & ROUTER
-// ========================================================
+// App Router
 window.BNB = {
   OUTLET_ID,
   KEYS,
