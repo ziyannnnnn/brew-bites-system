@@ -1819,6 +1819,8 @@ const Checkout = {
 
 // Auth and Pages
 const Pages = {
+  reservationWatchUnsub: null,
+
   initLoginPage() {
     showConfigBanner();
     const form = document.getElementById('page-login-form');
@@ -1986,13 +1988,23 @@ const Pages = {
     setEl('reserve-confirm-notes', booking.notes || 'None');
 
     const badge = document.getElementById('reserve-confirm-status-badge');
+    const st = String(booking.status || 'PENDING').toUpperCase();
     if (badge) {
-      const st = String(booking.status || 'PENDING').toUpperCase();
       if (st === 'CONFIRMED') {
         badge.textContent = 'CONFIRMED';
         badge.style.background = '#e8f5e9';
         badge.style.color = '#1b5e20';
         badge.style.borderColor = '#2e7d32';
+      } else if (st === 'SEATED') {
+        badge.textContent = 'SEATED';
+        badge.style.background = '#000000';
+        badge.style.color = '#ffffff';
+        badge.style.borderColor = '#000000';
+      } else if (st === 'CANCELLED') {
+        badge.textContent = 'CANCELLED';
+        badge.style.background = '#fef2f2';
+        badge.style.color = '#b91c1c';
+        badge.style.borderColor = '#b91c1c';
       } else {
         badge.textContent = 'PENDING CONFIRMATION';
         badge.style.background = '#fff7ed';
@@ -2001,10 +2013,77 @@ const Pages = {
       }
     }
 
+    this.updateNotifyBookingButton(st);
+
     const formCard = document.getElementById('reserve-form-card');
     const confirmCard = document.getElementById('reserve-confirmation-card');
     if (formCard) formCard.style.display = 'none';
     if (confirmCard) confirmCard.style.display = 'block';
+  },
+
+  // Live Booking Status
+  updateNotifyBookingButton(status = 'PENDING') {
+    const btn = document.getElementById('btn-notify-booking');
+    if (!btn) return;
+    const isPending = String(status || '').toUpperCase() === 'PENDING';
+    const canAsk = typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default';
+    btn.style.display = isPending && canAsk ? 'inline-flex' : 'none';
+  },
+
+  async enableBookingNotifications() {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        const btn = document.getElementById('btn-notify-booking');
+        if (btn) btn.style.display = 'none';
+        Toast.show('✓ Notifications enabled — we will alert you when confirmed.');
+      } else if (perm === 'denied') {
+        const btn = document.getElementById('btn-notify-booking');
+        if (btn) btn.style.display = 'none';
+        Toast.show('Browser notifications were blocked.');
+      }
+    } catch (_) {}
+  },
+
+  stopReservationWatch() {
+    if (typeof this.reservationWatchUnsub === 'function') {
+      this.reservationWatchUnsub();
+    }
+    this.reservationWatchUnsub = null;
+  },
+
+  watchReservationStatus(bookingId, initialStatus = 'PENDING') {
+    this.stopReservationWatch();
+    if (!configured || !bookingId) return;
+
+    let prevStatus = String(initialStatus || 'PENDING').toUpperCase();
+    this.reservationWatchUnsub = onSnapshot(
+      doc(ensureDb(), 'reservations', String(bookingId)),
+      (snap) => {
+        if (!snap.exists()) {
+          this.stopReservationWatch();
+          localStorage.removeItem(KEYS.LAST_RESERVATION);
+          return;
+        }
+        const live = { id: snap.id, outletId: OUTLET_ID, ...snap.data() };
+        const nextStatus = String(live.status || 'PENDING').toUpperCase();
+        this.renderReserveConfirmation(live);
+
+        if (prevStatus === 'PENDING' && nextStatus === 'CONFIRMED') {
+          Toast.show(`✓ Your table reservation ${live.id} is CONFIRMED!`);
+          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification('Brew & Bites — Table Confirmed', {
+                body: 'Booking ' + live.id + ' for ' + live.pax + ' Pax at ' + (live.timeLabel || live.timeSlot) + ' is confirmed!'
+              });
+            } catch (_) {}
+          }
+        }
+        prevStatus = nextStatus;
+      },
+      () => {}
+    );
   },
 
   async copyReservationCode(explicitCode = null) {
@@ -2061,6 +2140,7 @@ const Pages = {
               date: booking.date
             }));
             this.renderReserveConfirmation(booking);
+            this.watchReservationStatus(booking.id, booking.status);
             Toast.show(`✓ Table reservation ${booking.id} submitted!`);
           } catch (err) {
             if (errEl) {
@@ -2134,6 +2214,7 @@ const Pages = {
           const st = live ? String(live.status || 'PENDING').toUpperCase() : '';
           if (live && String(live.date || '') >= todayStr && st !== 'CANCELLED' && st !== 'SEATED') {
             this.renderReserveConfirmation(live);
+            this.watchReservationStatus(live.id, st);
           } else {
             localStorage.removeItem(KEYS.LAST_RESERVATION);
           }
@@ -2143,6 +2224,8 @@ const Pages = {
   },
 
   resetReserveForm() {
+    this.stopReservationWatch();
+    this.updateNotifyBookingButton('');
     const form = document.getElementById('reserve-form');
     const errEl = document.getElementById('reserve-error');
     const formCard = document.getElementById('reserve-form-card');
