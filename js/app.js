@@ -2,7 +2,7 @@
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import {
-  getFirestore,
+  initializeFirestore,
   collection,
   doc,
   getDoc,
@@ -69,7 +69,7 @@ let db = null;
 
 if (configured) {
   firebaseApp = initializeApp(firebaseConfig);
-  db = getFirestore(firebaseApp);
+  db = initializeFirestore(firebaseApp, { experimentalAutoDetectLongPolling: true });
 }
 
 function ensureDb() {
@@ -1820,6 +1820,8 @@ const Checkout = {
 // Auth and Pages
 const Pages = {
   reservationWatchUnsub: null,
+  reservationPollTimer: null,
+  reservationVisibilityHandler: null,
 
   initLoginPage() {
     showConfigBanner();
@@ -2046,20 +2048,56 @@ const Pages = {
     } catch (_) {}
   },
 
+  stopReservationFallback() {
+    if (this.reservationPollTimer) {
+      clearInterval(this.reservationPollTimer);
+      this.reservationPollTimer = null;
+    }
+    if (this.reservationVisibilityHandler) {
+      document.removeEventListener('visibilitychange', this.reservationVisibilityHandler);
+      this.reservationVisibilityHandler = null;
+    }
+  },
+
   stopReservationWatch() {
     if (typeof this.reservationWatchUnsub === 'function') {
       this.reservationWatchUnsub();
     }
     this.reservationWatchUnsub = null;
+    this.stopReservationFallback();
+  },
+
+  applyLiveReservationUpdate(live, prevStatusRef) {
+    if (!live) return;
+    const nextStatus = String(live.status || 'PENDING').toUpperCase();
+    this.renderReserveConfirmation(live);
+
+    if (prevStatusRef.value === 'PENDING' && nextStatus === 'CONFIRMED') {
+      Toast.show(`✓ Your table reservation ${live.id} is CONFIRMED!`);
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Brew & Bites — Table Confirmed', {
+            body: 'Booking ' + live.id + ' for ' + live.pax + ' Pax at ' + (live.timeLabel || live.timeSlot) + ' is confirmed!'
+          });
+        } catch (_) {}
+      }
+    }
+
+    prevStatusRef.value = nextStatus;
+    if (nextStatus !== 'PENDING') {
+      this.stopReservationFallback();
+    }
   },
 
   watchReservationStatus(bookingId, initialStatus = 'PENDING') {
     this.stopReservationWatch();
     if (!configured || !bookingId) return;
 
-    let prevStatus = String(initialStatus || 'PENDING').toUpperCase();
+    const cleanId = String(bookingId);
+    const prevStatusRef = { value: String(initialStatus || 'PENDING').toUpperCase() };
+
     this.reservationWatchUnsub = onSnapshot(
-      doc(ensureDb(), 'reservations', String(bookingId)),
+      doc(ensureDb(), 'reservations', cleanId),
       (snap) => {
         if (!snap.exists()) {
           this.stopReservationWatch();
@@ -2067,23 +2105,42 @@ const Pages = {
           return;
         }
         const live = { id: snap.id, outletId: OUTLET_ID, ...snap.data() };
-        const nextStatus = String(live.status || 'PENDING').toUpperCase();
-        this.renderReserveConfirmation(live);
-
-        if (prevStatus === 'PENDING' && nextStatus === 'CONFIRMED') {
-          Toast.show(`✓ Your table reservation ${live.id} is CONFIRMED!`);
-          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-            try {
-              new Notification('Brew & Bites — Table Confirmed', {
-                body: 'Booking ' + live.id + ' for ' + live.pax + ' Pax at ' + (live.timeLabel || live.timeSlot) + ' is confirmed!'
-              });
-            } catch (_) {}
-          }
-        }
-        prevStatus = nextStatus;
+        this.applyLiveReservationUpdate(live, prevStatusRef);
       },
       () => {}
     );
+
+    if (prevStatusRef.value === 'PENDING') {
+      let isChecking = false;
+      const pollLatestStatus = async () => {
+        if (isChecking || document.visibilityState !== 'visible' || prevStatusRef.value !== 'PENDING') return;
+        isChecking = true;
+        try {
+          const live = await Reservations.getById(cleanId);
+          if (!live) {
+            this.stopReservationWatch();
+            localStorage.removeItem(KEYS.LAST_RESERVATION);
+            return;
+          }
+          this.applyLiveReservationUpdate(live, prevStatusRef);
+        } catch (_) {
+        } finally {
+          isChecking = false;
+        }
+      };
+
+      this.reservationVisibilityHandler = () => {
+        if (document.visibilityState === 'visible') {
+          pollLatestStatus();
+        }
+      };
+      document.addEventListener('visibilitychange', this.reservationVisibilityHandler);
+      this.reservationPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          pollLatestStatus();
+        }
+      }, 10000);
+    }
   },
 
   async copyReservationCode(explicitCode = null) {
